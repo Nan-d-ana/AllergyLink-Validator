@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelli-Guard Unified Healthcare Gateway</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 font-sans min-h-screen text-slate-100 flex flex-col">
+
+    <header id="mainHeader" class="bg-slate-950 border-b border-slate-800 p-4 shadow-xl sticky top-0 z-50 hidden">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl">🛡️</span>
+                <div>
+                    <h1 class="text-md font-bold tracking-wider text-white">INTELLI-GUARD MEDICAL PORTAL</h1>
+                    <p class="text-[10px] text-slate-400 font-mono">PATIENT-CENTRIC CROSS-SCREENING INTERFACE</p>
+                </div>
+            </div>
+            <div class="flex bg-slate-900 p-1 rounded-lg border border-slate-800">
+                <button id="navBtnPatient" onclick="switchPortalView('patient')" class="px-4 py-2 text-xs font-bold rounded-md transition uppercase tracking-wider text-slate-400 hover:text-slate-200">👤 Patient Portal</button>
+                <button id="navBtnDoctor" onclick="switchPortalView('doctor')" class="px-4 py-2 text-xs font-bold rounded-md transition uppercase tracking-wider text-slate-400 hover:text-slate-200">👨‍⚕️ Doctor Dashboard</button>
+                <button onclick="logoutToWelcome()" class="px-3 py-2 text-xs font-bold rounded-md text-rose-400 hover:bg-rose-500/10 transition uppercase tracking-wider ml-2">🚪 Exit</button>
+            </div>
+        </div>
+    </header>
+
+    <section id="welcomeViewSection" class="flex-1 flex items-center justify-center p-4">
+        <div class="max-w-2xl w-full bg-slate-950 border border-slate-800 rounded-2xl p-8 shadow-2xl text-center space-y-8">
+            <div class="space-y-3">
+                <div class="inline-flex items-center justify-center h-16 w-16 bg-indigo-600/10 text-indigo-400 text-4xl rounded-2xl border border-indigo-500/20 shadow-inner">⚕️</div>
+                <h1 class="text-2xl font-black tracking-wider text-white uppercase">Welcome to Intelli-Guard</h1>
+                <p class="text-xs text-slate-400 max-w-md mx-auto">Smart Clinical Decision Support and Patient Cross-Screening Ecosystem.</p>
+            </div>
+
+            <hr class="border-slate-800/80">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button onclick="navigateToPatientPortal()" class="group text-left p-5 bg-slate-900 hover:bg-indigo-950/30 border border-slate-800 hover:border-indigo-500/40 rounded-xl transition duration-300 shadow-lg space-y-2">
+                    <div class="text-xl group-hover:scale-110 transition duration-300 inline-block">👤</div>
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wide group-hover:text-indigo-400 transition">Patient Portal</h3>
+                    <p class="text-[11px] text-slate-400 leading-relaxed font-medium">Book your consultation slot and securely self-report known food or medical drug allergy details from home.</p>
+                </button>
+
+                <button onclick="navigateToDoctorPortal()" class="group text-left p-5 bg-slate-900 hover:bg-emerald-950/30 border border-slate-800 hover:border-emerald-500/40 rounded-xl transition duration-300 shadow-lg space-y-2">
+                    <div class="text-xl group-hover:scale-110 transition duration-300 inline-block">👨‍⚕️</div>
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wide group-hover:text-emerald-400 transition">Doctor Dashboard</h3>
+                    <p class="text-[11px] text-slate-400 leading-relaxed font-medium">Log into the central ward monitor interface to track today's active token arrival queue list and run cross-checks.</p>
+                </button>
+            </div>
+            <p class="text-[10px] text-slate-500 font-mono">INTELLI-GUARD HIS INTEGRATION LAYER V2.1</p>
+        </div>
+    </section>
+
+    <section id="patientPortalSection" class="max-w-3xl mx-auto my-8 p-4 w-full hidden">
+        <div class="bg-slate-950 p-6 rounded-xl border border-slate-800 shadow-2xl">
+            
+            <div id="patientFormContainer">
+                <h2 class="text-md font-bold text-white uppercase tracking-wider border-b border-slate-800 pb-2 mb-6">📋 Patient Intake Questionnaire</h2>
+                <form id="patientBookingForm" onsubmit="handlePatientFormSubmit(event)" class="space-y-5 text-xs">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-400 font-bold uppercase tracking-wider mb-2">Full Patient Name</label>
+                            <input type="text" id="regName" required class="w-full p-3 bg-slate-900 border border-slate-700 rounded-lg text-white outline-none focus:border-indigo-500 font-medium transition" placeholder="e.g. Riya">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 font-bold uppercase tracking-wider mb-2">Age Metrics</label>
+                            <input type="number" id="regAge" required class="w-full p-3 bg-slate-900 border border-slate-700 rounded-lg text-white outline-none focus:border-indigo-500 font-medium transition" placeholder="e.g. 25">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-400 font-bold uppercase tracking-wider mb-2">Gender Selection</label>
+                            <select id="regGender" onchange="togglePregnancyView()" class="w-full p-3 bg-slate-900 border border-slate-700 rounded-lg text-white outline-none focus:border-indigo-500 font-medium transition">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                        <div id="pregnancyInputGroup" class="hidden">
+                            <label class="block text-slate-400 font-bold uppercase tracking-wider mb-2">Is the Patient Pregnant?</label>
+                            <select id="regPregnant" class="w-full p-3 bg-slate-900 border border-slate-700 rounded-lg text-white outline-none focus:border-indigo-500 font-medium transition">
+                                <option value="0">No, Negative Status</option>
+                                <option value="1">Yes, Active Pregnancy</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/40 p-5 rounded-lg border border-slate-800 space-y-4">
+                        <div>
+                            <label class="block text-indigo-400 font-bold uppercase tracking-wider mb-2">💊 Have you ever had an allergy to any specific Tablet/Medicine? (Type names)</label>
+                            <input type="text" id="regDrugAllergies" class="w-full p-3 bg-slate-900 border border-slate-700 rounded-lg text-white outline-none focus:border-indigo-500 font-medium transition" placeholder="e.g. Amoxil, Augmentin, Penicillin (Leave blank if none)">
+                        </div>
+                        <div>
+                            <label class="block text-indigo-400 font-bold uppercase tracking-wider mb-2">🍳 Do you have any Food Allergies? (Type items)</label>
+                            <input type="text" id="regFoodAllergies" class="w-full p-3 bg-slate-900 border border-slate-700 rounded-lg text-white outline-none focus:border-indigo-500 font-medium transition" placeholder="e.g. Peanut, Milk, Soy, Egg (Leave blank if none)">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-4 rounded-lg transition shadow-lg uppercase tracking-widest text-xs">Secure Appointment Token</button>
+                </form>
+            </div>
+
+            <div id="bookingResultCard" class="bg-slate-900 border border-slate-800 p-6 rounded-lg text-center hidden">
+                <span class="text-3xl">⏳</span>
+                <h3 class="text-indigo-400 font-bold font-md mt-1 uppercase tracking-wider">In Queue - Waiting for Doctor</h3>
+                <p class="text-slate-400 text-xs mt-1">Your data profile layout vectors have synchronized. Please keep this tab open. Once the doctor signs off your prescription, your medicines will appear here automatically.</p>
+                <div class="my-5 inline-block bg-slate-950 border border-slate-800 px-8 py-3 rounded-xl">
+                    <div class="text-[10px] uppercase font-bold text-slate-500 tracking-widest">Your Live Assigned Position</div>
+                    <div id="displayTokenNumber" class="text-4xl font-mono text-indigo-400 font-bold mt-1 tracking-wider">#--</div>
+                </div>
+                <div>
+                    <button onclick="clearActiveSession()" class="text-[10px] uppercase font-mono tracking-widest text-slate-500 hover:text-rose-400 underline transition">Cancel Booking & Clear Session</button>
+                </div>
+            </div>
+
+            <div id="patientPrescriptionContainer" class="bg-emerald-950/20 border border-emerald-500/20 p-6 rounded-lg hidden">
+                <div class="text-center mb-4">
+                    <span class="text-4xl">💊</span>
+                    <h3 class="text-emerald-400 font-bold text-md mt-1 uppercase tracking-wider">Prescription Signed & Released</h3>
+                    <p class="text-slate-400 text-xs mt-0.5"><span id="prescriptionPatientName" class="text-white font-bold"></span>, your doctor has finalized your screening profile logs.</p>
+                </div>
+                
+                <div class="space-y-3 mt-4">
+                    <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Prescribed Formulations Matrix:</div>
+                    <div id="patientPrescriptionMedsList" class="space-y-2">
+                        </div>
+                </div>
+
+                <div class="mt-6 border-t border-slate-800 pt-4 flex justify-between items-center">
+                    <span class="text-[10px] text-slate-500 font-mono">Ledger State: Secured & Validated</span>
+                    <button onclick="clearActiveSession()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] uppercase tracking-wider font-bold px-3 py-1.5 rounded transition">Book Another Appointment</button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="doctorPortalSection" class="max-w-7xl mx-auto my-8 p-4 grid grid-cols-1 lg:grid-cols-3 gap-6 w-full hidden">
+        <div class="lg:col-span-1 space-y-6">
+            <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 shadow-lg">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">1. Today's Booked Token Queue</label>
+                <div class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900/40 mb-4">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-950 text-[10px] uppercase text-slate-400 font-bold tracking-wider border-b border-slate-800">
+                            <tr><th class="p-2.5">Token</th><th class="p-2.5">Patient Name</th><th class="p-2.5">Action</th></tr>
+                        </thead>
+                        <tbody id="tokenQueueTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="activeEhrCard" class="bg-slate-900/80 p-4 rounded-lg border border-slate-800 text-xs space-y-2.5 hidden">
+                    <div class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest border-b border-slate-800 pb-1.5 flex justify-between">
+                        <span>Selected Patient EHR Chart</span><span id="activePatientIdBadge" class="text-slate-500 font-mono"></span>
+                    </div>
+                    <div class="flex justify-between"><span class="text-slate-400">Age / Gender:</span><span id="ehrAgeGender" class="font-bold text-white">--</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Pregnancy Status:</span><span id="ehrPreg" class="font-bold text-white">--</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Self-Reported Allergies:</span><span id="ehrAllergy" class="font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">--</span></div>
+                </div>
+            </div>
+
+            <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 shadow-lg">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">2. Unstructured Clinical Text Parser</label>
+                <div class="space-y-3">
+                    <textarea id="ocrTextInputData" rows="2" class="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white outline-none focus:border-indigo-500 font-medium transition" placeholder="Paste legacy scripts here..."></textarea>
+                    <button onclick="submitRawTextForParsing()" class="w-full bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-2 px-4 rounded-lg transition tracking-wide border border-slate-700">Parse Text Stream</button>
+                </div>
+                <div id="ocrStatus" class="mt-2 text-xs font-medium text-indigo-400 hidden"></div>
+            </div>
+
+            <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 shadow-lg">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">3. Advanced Prescription Formulary Builder</label>
+                <div class="relative mb-4">
+                    <input type="text" id="drugSearchBar" oninput="handleDrugSearchInput()" class="w-full p-3 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white outline-none focus:border-indigo-500 font-medium transition" placeholder="Type generic or brand drug name...">
+                    <div id="searchDropdownResults" class="absolute left-0 right-0 mt-1 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl hidden z-50 overflow-hidden text-xs"></div>
+                </div>
+                <div class="mb-4">
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Active Order Basket Items:</div>
+                    <div id="prescriptionCartEmptyState" class="text-center py-4 bg-slate-900/30 border border-dashed border-slate-800 rounded-lg text-[11px] text-slate-500 italic">No medications added yet.</div>
+                    <div id="prescriptionCartContainer" class="space-y-2 hidden"></div>
+                </div>
+                <button onclick="runAdvancedSafetyCheck()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-4 rounded-lg transition shadow-md text-xs uppercase tracking-widest">Run High-Throughput Clinical Screen</button>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+            <div id="resultContainer" class="bg-slate-950 p-6 rounded-xl border border-slate-800 shadow-lg min-h-[480px] flex flex-col justify-between hidden">
+                <div>
+                    <h3 class="text-md font-bold text-white tracking-wide uppercase border-b border-slate-800 pb-3 mb-4 flex items-center gap-2"><span>🩺 Automated Diagnostic Screening Stream</span></h3>
+                    <div id="statusBanner" class="p-4 rounded-lg font-bold mb-4 text-xs tracking-wide"></div>
+                    <div id="alertDetails" class="space-y-3 mb-6"></div>
+                    <div id="substitutionContainer" class="hidden bg-emerald-500/5 border border-emerald-500/20 p-4 rounded-xl">
+                        <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-2">💡 Smart Therapeutic Class Alternatives</h4>
+                        <div id="substitutionDetails" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="placeholderDisplay" class="bg-slate-950 p-6 rounded-xl border border-slate-800 shadow-lg min-h-[480px] flex flex-col items-center justify-center text-center text-slate-500 border-dashed">
+                <span class="text-4xl mb-3">🛡️</span>
+                <p class="font-bold text-slate-400 text-xs uppercase tracking-wider">Clinical Core Engine Standby</p>
+            </div>
+        </div>
+    </section>
+
+    <div id="overrideModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl max-w-md w-full shadow-2xl">
+            <h3 class="text-md font-bold text-rose-500 mb-1 tracking-wide uppercase">⚠️ Mandatory Risk-Override Logging</h3>
+            <textarea id="overrideReasonInput" rows="3" class="w-full p-3 bg-slate-950 border border-slate-700 text-white rounded-lg outline-none text-xs font-medium mb-4" placeholder="Provide operational clinical justification..."></textarea>
+            <div class="flex justify-end space-x-3 text-xs font-bold">
+                <button onclick="closeModal()" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg">Abort</button>
+                <button onclick="submitOverrideLog()" class="px-4 py-2 bg-rose-600 text-white rounded-lg">Authorize & Lock</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedMedicationCart = new Map();
+        let activePatientId = null;
+        let activeTokenQueueMemory = [];
+        let patientPrescriptionCheckInterval = null;
+
+        window.onload = function() {
+            checkExistingPatientSession();
+        };
+
+        // NEW LOGIC: Scans the database to check if the active token has updated to 'Completed'
+        async function checkExistingPatientSession() {
+            const savedToken = localStorage.getItem('activePatientToken');
+            if (!savedToken) return;
+
+            try {
+                const response = await fetch(`/api/patient/prescription?token=${savedToken}`);
+                const data = await response.json();
+
+                if (data.status === "Scheduled") {
+                    // Still waiting in line -> display queue card
+                    document.getElementById('displayTokenNumber').innerText = `#${savedToken}`;
+                    document.getElementById('patientFormContainer').classList.add('hidden');
+                    document.getElementById('patientPrescriptionContainer').classList.add('hidden');
+                    document.getElementById('bookingResultCard').classList.remove('hidden');
+                    
+                    // Keep checking in the background every 4 seconds for the doctor's commit action
+                    if(!patientPrescriptionCheckInterval) {
+                        patientPrescriptionCheckInterval = setInterval(checkExistingPatientSession, 4000);
+                    }
+                } 
+                else if (data.status === "Completed") {
+                    // Doctor committed the order! Stop poll timer and switch view container layouts
+                    if(patientPrescriptionCheckInterval) {
+                        clearInterval(patientPrescriptionCheckInterval);
+                        patientPrescriptionCheckInterval = null;
+                    }
+
+                    document.getElementById('patientFormContainer').classList.add('hidden');
+                    document.getElementById('bookingResultCard').classList.add('hidden');
+                    
+                    document.getElementById('prescriptionPatientName').innerText = data.name;
+                    const listContainer = document.getElementById('patientPrescriptionMedsList');
+                    listContainer.innerHTML = '';
+
+                    data.medications.forEach(med => {
+                        const div = document.createElement('div');
+                        div.className = "p-3 bg-slate-900 border border-slate-800 rounded-lg text-xs flex justify-between items-center";
+                        
+                        let badgeClass = med.validation_status === "CLEARED" ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" : "bg-amber-500/10 text-amber-400 border border-amber-500/20";
+                        let reasonMarkup = med.override_reason ? `<p class="text-[11px] text-slate-500 italic mt-1 font-medium">Note: Overridden due to "${med.override_reason}"</p>` : '';
+                        
+                        div.innerHTML = `
+                            <div>
+                                <span class="font-bold text-slate-200">💊 ${med.brand_name}</span>
+                                ${reasonMarkup}
+                            </div>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${badgeClass}">${med.validation_status}</span>
+                        `;
+                        listContainer.appendChild(div);
+                    });
+
+                    document.getElementById('patientPrescriptionContainer').classList.remove('hidden');
+                }
+            } catch (err) { console.error("Session polling track failure:", err); }
+        }
+
+        function navigateToPatientPortal() {
+            document.getElementById('welcomeViewSection').classList.add('hidden');
+            document.getElementById('mainHeader').classList.remove('hidden');
+            switchPortalView('patient');
+            checkExistingPatientSession();
+        }
+
+        function navigateToDoctorPortal() {
+            document.getElementById('welcomeViewSection').classList.add('hidden');
+            document.getElementById('mainHeader').classList.remove('hidden');
+            switchPortalView('doctor');
+        }
+
+        function logoutToWelcome() {
+            if(patientPrescriptionCheckInterval) {
+                clearInterval(patientPrescriptionCheckInterval);
+                patientPrescriptionCheckInterval = null;
+            }
+            document.getElementById('mainHeader').classList.add('hidden');
+            document.getElementById('patientPortalSection').classList.add('hidden');
+            document.getElementById('doctorPortalSection').classList.add('hidden');
+            document.getElementById('welcomeViewSection').classList.remove('hidden');
+        }
+
+        function togglePregnancyView() {
+            const gender = document.getElementById('regGender').value;
+            const pregGroup = document.getElementById('pregnancyInputGroup');
+            if (gender === 'Female') {
+                pregGroup.classList.remove('hidden');
+            } else {
+                pregGroup.classList.add('hidden');
+                document.getElementById('regPregnant').value = "0";
+            }
+        }
+
+        function switchPortalView(targetView) {
+            const pSec = document.getElementById('patientPortalSection');
+            const dSec = document.getElementById('doctorPortalSection');
+            const btnP = document.getElementById('navBtnPatient');
+            const btnD = document.getElementById('navBtnDoctor');
+
+            if (targetView === 'patient') {
+                pSec.classList.remove('hidden'); dSec.classList.add('hidden');
+                btnP.className = "px-4 py-2 text-xs font-bold rounded-md bg-indigo-600 text-white shadow-md";
+                btnD.className = "px-4 py-2 text-xs font-bold text-slate-400 hover:text-slate-200";
+            } else {
+                pSec.classList.add('hidden'); dSec.classList.remove('hidden');
+                btnD.className = "px-4 py-2 text-xs font-bold rounded-md bg-indigo-600 text-white shadow-md";
+                btnP.className = "px-4 py-2 text-xs font-bold text-slate-400 hover:text-slate-200";
+                loadTodayTokenQueue();
+            }
+        }
+
+        async function handlePatientFormSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const age = document.getElementById('regAge').value;
+            const gender = document.getElementById('regGender').value;
+            const is_pregnant = document.getElementById('regPregnant').value === "1";
+            const reported_drug_allergies = document.getElementById('regDrugAllergies').value.trim();
+            const food_allergies = document.getElementById('regFoodAllergies').value.trim();
+
+            try {
+                const response = await fetch('/api/patient/book', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, age, gender, is_pregnant, reported_drug_allergies, food_allergies })
+                });
+                const res = await response.json();
+                if(res.success) {
+                    localStorage.setItem('activePatientToken', res.token_number);
+                    document.getElementById('patientBookingForm').reset();
+                    togglePregnancyView();
+                    checkExistingPatientSession();
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        function clearActiveSession() {
+            if(confirm("Reset session container? This clears your token history archive.")) {
+                if(patientPrescriptionCheckInterval) {
+                    clearInterval(patientPrescriptionCheckInterval);
+                    patientPrescriptionCheckInterval = null;
+                }
+                localStorage.removeItem('activePatientToken');
+                document.getElementById('patientPrescriptionContainer').classList.add('hidden');
+                document.getElementById('bookingResultCard').classList.add('hidden');
+                document.getElementById('patientFormContainer').classList.remove('hidden');
+            }
+        }
+
+        async function loadTodayTokenQueue() {
+            try {
+                const response = await fetch('/api/appointments/today');
+                activeTokenQueueMemory = await response.json();
+                const tableBody = document.getElementById('tokenQueueTableBody');
+                tableBody.innerHTML = '';
+                activeTokenQueueMemory.forEach(appt => {
+                    const tr = document.createElement('tr');
+                    tr.className = "border-b border-slate-800/60 hover:bg-slate-800/20 text-xs transition";
+                    tr.innerHTML = `
+                        <td class="p-2.5 font-mono text-indigo-400 font-bold">#${appt.token_number}</td>
+                        <td class="p-2.5 text-slate-200">${appt.patient_name}</td>
+                        <td class="p-2.5"><button onclick="activatePatientConsultation(${appt.token_number})" class="bg-indigo-600 text-white text-[10px] px-2 py-1 rounded font-bold uppercase tracking-wider">Call</button></td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        function activatePatientConsultation(tokenNum) {
+            const record = activeTokenQueueMemory.find(a => a.token_number === tokenNum);
+            if (!record) return;
+            activePatientId = record.patient_id;
+            document.getElementById('activePatientIdBadge').innerText = `[Patient ID: ${activePatientId}]`;
+            document.getElementById('ehrAgeGender').innerText = `${record.age} Yrs (${record.gender})`;
+            document.getElementById('ehrPreg').innerText = record.is_pregnant ? "Yes (Active)" : "No";
+            document.getElementById('ehrAllergy').innerText = record.allergens;
+            document.getElementById('activeEhrCard').classList.remove('hidden');
+            selectedMedicationCart.clear(); renderPrescriptionCart();
+            document.getElementById('resultContainer').classList.add('hidden');
+            document.getElementById('placeholderDisplay').classList.remove('hidden');
+        }
+
+        async function handleDrugSearchInput() {
+            const query = document.getElementById('drugSearchBar').value.trim();
+            const dropdown = document.getElementById('searchDropdownResults');
+            if (query.length < 2) { dropdown.classList.add('hidden'); return; }
+            try {
+                const response = await fetch(`/api/medications/search?q=${encodeURIComponent(query)}`);
+                const drugs = await response.json();
+                if (drugs.length === 0) { dropdown.classList.add('hidden'); return; }
+                dropdown.innerHTML = ''; dropdown.classList.remove('hidden');
+                drugs.forEach(drug => {
+                    const row = document.createElement('div');
+                    row.className = "p-2.5 hover:bg-indigo-600/30 cursor-pointer text-slate-200 flex justify-between items-center border-b border-slate-800";
+                    row.innerHTML = `<span>💊 ${drug.brand_name}</span>`;
+                    row.onclick = () => {
+                        if(!activePatientId) { alert("Call a token from the queue first!"); return; }
+                        selectedMedicationCart.set(drug.medication_id, drug.brand_name);
+                        renderPrescriptionCart(); dropdown.classList.add('hidden'); document.getElementById('drugSearchBar').value = '';
+                    };
+                    dropdown.appendChild(row);
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        function removeMedicationFromOrderCart(id) { selectedMedicationCart.delete(id); renderPrescriptionCart(); }
+        function renderPrescriptionCart() {
+            const container = document.getElementById('prescriptionCartContainer');
+            const emptyState = document.getElementById('prescriptionCartEmptyState');
+            if (selectedMedicationCart.size === 0) { emptyState.classList.remove('hidden'); container.classList.add('hidden'); return; }
+            emptyState.classList.add('hidden'); container.classList.remove('hidden'); container.innerHTML = '';
+            selectedMedicationCart.forEach((name, id) => {
+                const item = document.createElement('div');
+                item.className = "flex justify-between items-center bg-slate-900 p-2 rounded-lg border border-slate-800 text-xs";
+                item.innerHTML = `<span>📌 ${name}</span><button onclick="removeMedicationFromOrderCart(${id})" class="text-rose-400 font-bold px-1.5 hover:bg-rose-500/10 rounded">✖</button>`;
+                container.appendChild(item);
+            });
+        }
+
+        async function submitRawTextForParsing() {
+            if(!activePatientId) { alert("Call a patient token first!"); return; }
+            const textInput = document.getElementById('ocrTextInputData').value.trim();
+            const ocrStatus = document.getElementById('ocrStatus');
+            if (!textInput) return;
+            ocrStatus.classList.remove('hidden'); ocrStatus.innerText = "⏳ Scanning unstructured data tokens...";
+            try {
+                const response = await fetch('/api/scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ raw_text: textInput }) });
+                const data = await response.json();
+                if (data.success && data.matched_medication_ids.length > 0) {
+                    ocrStatus.className = "mt-2 text-xs font-bold text-emerald-400"; ocrStatus.innerText = `✅ Extracted: ${data.matched_brand_names.join(', ')}`;
+                    for(let i=0; i < data.matched_medication_ids.length; i++) { selectedMedicationCart.set(data.matched_medication_ids[i], data.matched_brand_names[i]); }
+                    renderPrescriptionCart();
+                } else { ocrStatus.className = "mt-2 text-xs font-bold text-amber-400"; ocrStatus.innerText = "ℹ️ Zero matches."; }
+            } catch (err) { console.error(err); }
+        }
+
+        async function runAdvancedSafetyCheck() {
+            if(!activePatientId) return;
+            const resultContainer = document.getElementById('resultContainer'); const placeholderDisplay = document.getElementById('placeholderDisplay');
+            const statusBanner = document.getElementById('statusBanner'); const alertDetails = document.getElementById('alertDetails');
+            const substitutionContainer = document.getElementById('substitutionContainer'); const substitutionDetails = document.getElementById('substitutionDetails');
+            const medIdsArray = Array.from(selectedMedicationCart.keys());
+            
+            placeholderDisplay.classList.add('hidden'); resultContainer.classList.remove('hidden');
+            alertDetails.innerHTML = ''; substitutionContainer.classList.add('hidden'); substitutionDetails.innerHTML = '';
+            
+            if (medIdsArray.length === 0) { statusBanner.className = "p-4 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-bold"; statusBanner.innerText = "⚠️ ORDER BASKET EMPTY."; return; }
+            try {
+                const response = await fetch('/api/validate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ patient_id: activePatientId, medication_ids: medIdsArray }) });
+                const data = await response.json();
+                if (data.is_safe) {
+                    statusBanner.className = "p-4 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex justify-between items-center text-xs font-bold";
+                    statusBanner.innerHTML = `<span>✅ CLEAR: ${data.summary}</span><button onclick="commitFinalAudit('CLEARED')" class="bg-emerald-600 text-white text-[10px] px-2.5 py-1.5 rounded uppercase tracking-wider">Commit Order</button>`;
+                } else {
+                    statusBanner.className = "p-4 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20 flex justify-between items-center text-xs font-bold";
+                    statusBanner.innerHTML = `<span>❌ CONFLICT: ${data.summary}</span><button onclick="openModal()" class="bg-rose-600 text-white text-[10px] px-2.5 py-1.5 rounded uppercase tracking-wider shadow">Override</button>`;
+                    
+                    data.alerts.forEach(alert => {
+                        const card = document.createElement('div'); card.className = "p-3.5 bg-slate-900 border-l-4 border-rose-500 rounded-lg text-xs border border-slate-800 shadow-md";
+                        card.innerHTML = `<div class="flex justify-between font-bold text-slate-300 mb-1"><span class="text-rose-400 text-[10px] uppercase">[${alert.status}]</span><span class="text-slate-500 text-[10px]">${alert.triggered_allergy_class}</span></div><p class="text-slate-400 mt-0.5"><strong>Target Item:</strong> ${alert.offending_agent}</p><p class="text-slate-500 italic mt-1.5 bg-slate-950 p-2 rounded border border-slate-800/60">"${alert.rationale}"</p>`;
+                        alertDetails.appendChild(card);
+                    });
+                    
+                    if (data.substitutions && data.substitutions.length > 0) {
+                        substitutionContainer.classList.remove('hidden');
+                        data.substitutions.forEach(sub => {
+                            sub.alternatives.forEach(alt => {
+                                const subCard = document.createElement('div'); subCard.className = "flex justify-between items-center bg-slate-900 p-2.5 rounded-lg border border-slate-800 text-xs text-slate-300 font-medium mb-1";
+                                subCard.innerHTML = `<span>💊 Alternative: <strong class="text-emerald-400">${alt.brand_name}</strong></span><span class="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-mono uppercase font-bold text-right">${alt.therapeutic_class}</span>`;
+                                substitutionDetails.appendChild(subCard);
+                            });
+                        });
+                    }
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        function openModal() { document.getElementById('overrideModal').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('overrideModal').classList.add('hidden'); }
+        async function submitOverrideLog() {
+            const reason = document.getElementById('overrideReasonInput').value.trim(); if(!reason) return;
+            await commitFinalAudit('OVERRIDDEN', reason); closeModal(); document.getElementById('overrideReasonInput').value = '';
+        }
+        async function commitFinalAudit(status, reason = null) {
+            const medIdsArray = Array.from(selectedMedicationCart.keys());
+            try {
+                const response = await fetch('/api/finalize', { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify({ patient_id: activePatientId, medication_ids: medIdsArray, status: status, override_reason: reason }) 
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert("Prescription secured. Patient consultation completed.");
+                    document.getElementById('resultContainer').classList.add('hidden'); 
+                    document.getElementById('activeEhrCard').classList.add('hidden');
+                    document.getElementById('placeholderDisplay').classList.remove('hidden');
+                    selectedMedicationCart.clear(); 
+                    renderPrescriptionCart();
+                    activePatientId = null;
+                    loadTodayTokenQueue();
+                }
+            } catch (err) { console.error(err); }
+        }
+    </script>
+</body>
+</html>
